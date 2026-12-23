@@ -1,5 +1,5 @@
-import { getCategories } from './products-api';
-import { renderCategories } from './render-function';
+import { getCategories, getProducts } from './products-api';
+import { renderCategories, renderProducts } from './render-function';
 
 export function initHomePage() {
   getCategories()
@@ -15,4 +15,16 @@ export function initHomePage() {
     .catch(error => {
       console.log(error);
     });
+  
+    //дістаємо продукти з сервера
+    getProducts()
+    .then(({products}) => {
+      if (products.length > 0) {
+        //відмальовуємо список продуктів на сторінці
+        renderProducts(products);
+      }
+    })
+    .catch((error) => {
+      console.log(error);
+    })
 }
