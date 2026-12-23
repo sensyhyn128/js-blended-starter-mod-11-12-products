@@ -25,3 +25,6 @@ export function renderProducts(arr) {
   refs.productsList.insertAdjacentHTML('beforeend', markup);
 }
 
+export function clearProductsList() {
+  refs.productsList.innerHTML = "";
+}
