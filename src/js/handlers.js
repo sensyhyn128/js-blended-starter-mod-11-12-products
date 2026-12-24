@@ -1,7 +1,10 @@
+import iziToast from 'izitoast';
+import 'izitoast/dist/css/iziToast.min.css';
 import {
   getCategories,
   getProducts,
   getProductsByCategory,
+  searchProductsByQuery,
 } from './products-api';
 import {
   renderCategories,
@@ -39,31 +42,71 @@ export function initHomePage() {
 
 export function handleCategoryClick(event) {
   if (event.target.nodeName !== 'BUTTON') return;
+
   const category = event.target.dataset.category;
   clearProductsList();
+  document.querySelectorAll('.categories__btn').forEach(btn => {
+    if (btn.classList.contains('categories__btn--active')) {
+      btn.classList.remove('categories__btn--active');
+    }
+  });
+  event.target.classList.add('categories__btn--active');
+  // запускаємо лоадер
+  // скидається помилка
   if (category === 'all') {
     getProducts()
       .then(({ products }) => {
         if (products.length > 0) {
           renderProducts(products);
+        } else {
+          // показати сповіщення , що за цим запитом немає даних
         }
       })
       .catch(error => {
+        // відображаємо помилку
         console.log(error);
-      });
+      })
+      .finally(() => {
+        // ховаємо лоадер
+      })
     return;
   }
 
   getProductsByCategory(category).then(({ products }) => {
-    document.querySelectorAll('.categories__btn').forEach(btn => {
-      if (btn.classList.contains('categories__btn--active')) {
-        btn.classList.remove('categories__btn--active');
-      }
+    if (products.length > 0) {
+      renderProducts(products)
+    } else {
+      // показати сповіщення , що за цим запитом немає даних
+    }
+  })
+    .catch(error => {
+      // відображаємо помилку
+      console.log(error);
+    })
+    .finally(() => {
+      // ховаємо лоадер
     });
-    event.target.classList.add('categories__btn--active');
+};
 
+export function handleSearchBar(event) {
+  event.preventDefault();
+  const formData = new FormData(event.currentTarget);
+  const query = formData.get('searchValue').trim();
+  clearProductsList();
+  if (query === '') {
+    iziToast.error({
+      title: 'Error',
+      message: 'Будь ласка, введіть запит!',
+      position: 'topRight',
+      timeout: 5000
+    });
+    return;
+  }
+  searchProductsByQuery(query).then(({ products }) => {
     if (products.length > 0) {
       renderProducts(products);
     }
+  }).catch(() => {
+
   });
 }
