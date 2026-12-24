@@ -10,3 +10,13 @@ export function getCategories() {
     return response.json();
   });
 }
+
+export function getProducts() {
+  return fetch(`${BASE_URL}${ENDPOINTS.PRODUCTS}`)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Не вдалось отримати список товарів :((');
+      }
+      return response.json()
+    })
+}
