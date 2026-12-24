@@ -10,7 +10,10 @@ import {
   renderCategories,
   renderProducts,
   clearProductsList,
+  showLoader,
+  hideLoader,
 } from './render-function';
+import refs from './refs';
 
 export function initHomePage() {
   getCategories()
@@ -68,17 +71,18 @@ export function handleCategoryClick(event) {
       })
       .finally(() => {
         // ховаємо лоадер
-      })
+      });
     return;
   }
 
-  getProductsByCategory(category).then(({ products }) => {
-    if (products.length > 0) {
-      renderProducts(products)
-    } else {
-      // показати сповіщення , що за цим запитом немає даних
-    }
-  })
+  getProductsByCategory(category)
+    .then(({ products }) => {
+      if (products.length > 0) {
+        renderProducts(products);
+      } else {
+        // показати сповіщення , що за цим запитом немає даних
+      }
+    })
     .catch(error => {
       // відображаємо помилку
       console.log(error);
@@ -86,27 +90,42 @@ export function handleCategoryClick(event) {
     .finally(() => {
       // ховаємо лоадер
     });
-};
+}
 
 export function handleSearchBar(event) {
   event.preventDefault();
   const formData = new FormData(event.currentTarget);
   const query = formData.get('searchValue').trim();
   clearProductsList();
+  showLoader();
+  refs.divNotFound.classList.remove('not-found--visible');
   if (query === '') {
     iziToast.error({
       title: 'Error',
       message: 'Будь ласка, введіть запит!',
       position: 'topRight',
-      timeout: 5000
+      timeout: 5000,
     });
     return;
   }
-  searchProductsByQuery(query).then(({ products }) => {
-    if (products.length > 0) {
-      renderProducts(products);
-    }
-  }).catch(() => {
-
-  });
+  searchProductsByQuery(query)
+    .then(({ products }) => {
+      if (products.length > 0) {
+        renderProducts(products);
+      } else {
+        refs.divNotFound.classList.add('not-found--visible');
+      }
+    })
+    .catch(() => {
+      iziToast.error({
+        title: 'Error',
+        message: 'Щось пішло не так, спробуйте ще раз :(',
+        position: 'topRight',
+        timeout: 5000,
+      });
+    })
+    .finally(() => {
+      hideLoader();
+    });
+  // event.currentTarget.reset();
 }
