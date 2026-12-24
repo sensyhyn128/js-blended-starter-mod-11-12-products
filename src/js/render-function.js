@@ -38,3 +38,10 @@ export function showLoader() {
 export function hideLoader() {
   refs.loader.classList.remove('is-visible');
 }
+
+export function showNotFound() {
+  refs.divNotFound.classList.add('not-found--visible');
+}
+export function hideNotFound() {
+  refs.divNotFound.classList.remove('not-found--visible');
+}

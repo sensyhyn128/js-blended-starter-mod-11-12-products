@@ -12,10 +12,13 @@ import {
   clearProductsList,
   showLoader,
   hideLoader,
+  hideNotFound,
+  showNotFound,
 } from './render-function';
 import refs from './refs';
 
 export function initHomePage() {
+  showLoader();
   getCategories()
     .then(response => {
       if (response.length > 0) {
@@ -24,10 +27,21 @@ export function initHomePage() {
         document
           .querySelector('.categories__btn')
           .classList.add('categories__btn--active');
+      } else {
+        showNotFound();
       }
     })
     .catch(error => {
+      iziToast.error({
+        title: 'Error',
+        message: 'Щось пішло не так...',
+        position: 'topRight',
+        timeout: 5000,
+      });
       console.log(error);
+    })
+    .finally(() => {
+      hideLoader();
     });
 
   //дістаємо продукти з сервера
@@ -54,23 +68,28 @@ export function handleCategoryClick(event) {
     }
   });
   event.target.classList.add('categories__btn--active');
-  // запускаємо лоадер
-  // скидається помилка
+  showLoader();
+  hideNotFound();
   if (category === 'all') {
     getProducts()
       .then(({ products }) => {
         if (products.length > 0) {
           renderProducts(products);
         } else {
-          // показати сповіщення , що за цим запитом немає даних
+          showNotFound();
         }
       })
       .catch(error => {
-        // відображаємо помилку
+        iziToast.error({
+          title: 'Error',
+        message: 'Щось пішло не так...',
+        position: 'topRight',
+        timeout: 5000,
+        })
         console.log(error);
       })
       .finally(() => {
-        // ховаємо лоадер
+        hideLoader()
       });
     return;
   }
@@ -80,15 +99,20 @@ export function handleCategoryClick(event) {
       if (products.length > 0) {
         renderProducts(products);
       } else {
-        // показати сповіщення , що за цим запитом немає даних
+        showNotFound();
       }
     })
     .catch(error => {
-      // відображаємо помилку
+      iziToast.error({
+        title: 'Error',
+        message: 'Щось пішло не так...',
+        position: 'topRight',
+        timeout: 5000,
+      })
       console.log(error);
     })
     .finally(() => {
-      // ховаємо лоадер
+      hideLoader()
     });
 }
 
@@ -98,7 +122,8 @@ export function handleSearchBar(event) {
   const query = formData.get('searchValue').trim();
   clearProductsList();
   showLoader();
-  refs.divNotFound.classList.remove('not-found--visible');
+  hideNotFound();
+ 
   if (query === '') {
     iziToast.error({
       title: 'Error',
@@ -108,12 +133,13 @@ export function handleSearchBar(event) {
     });
     return;
   }
+
   searchProductsByQuery(query)
     .then(({ products }) => {
       if (products.length > 0) {
         renderProducts(products);
       } else {
-        refs.divNotFound.classList.add('not-found--visible');
+        showNotFound();
       }
     })
     .catch(() => {
@@ -129,3 +155,26 @@ export function handleSearchBar(event) {
     });
   // event.currentTarget.reset();
 }
+
+refs.clearBtn.addEventListener('click', () => {
+  refs.form.reset();
+  clearProductsList();
+  showLoader();
+  hideNotFound();
+  getProducts().then(({products}) => {
+    if (products.length > 0) {
+      renderProducts(products);
+    } else {
+      showNotFound();
+    }
+  }).catch(() => {
+    iziToast.error({
+        title: 'Error',
+        message: 'Продуктів не знайдено.',
+        position: 'topRight',
+        timeout: 5000,
+      })
+  }).finally(() => {
+    hideLoader();
+  });
+})
