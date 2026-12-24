@@ -11,8 +11,9 @@ export function renderCategories(arr) {
 }
 
 export function renderProducts(arr) {
-  const markup = arr.map(({ id, thumbnail, title, brand, category, price }) => {
-    return `<li class="products__item" data-id="${id}">
+  const markup = arr
+    .map(({ id, thumbnail, title, brand, category, price }) => {
+      return `<li class="products__item" data-id="${id}">
                 <img class="products__image" src="${thumbnail}" alt="${title}" />
                 <p class="products__title">${title}</p>
                 <p class="products__brand">
@@ -20,8 +21,20 @@ export function renderProducts(arr) {
                 </p>
                 <p class="products__category">Category: ${category}</p>
                 <p class="products__price">Price: ${price} $</p>
-            </li>`
-  }).join('');
+            </li>`;
+    })
+    .join('');
   refs.productsList.insertAdjacentHTML('beforeend', markup);
 }
 
+export function clearProductsList() {
+  refs.productsList.innerHTML = '';
+}
+
+export function showLoader() {
+  refs.loader.classList.add('is-visible');
+}
+
+export function hideLoader() {
+  refs.loader.classList.remove('is-visible');
+}
